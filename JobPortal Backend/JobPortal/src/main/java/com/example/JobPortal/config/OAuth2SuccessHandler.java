@@ -12,7 +12,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
-
+import org.springframework.beans.factory.annotation.Value;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -23,6 +23,8 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
     private UserRepository userRepository;
     @Autowired
     private JwtUtil jwtUtil;
+    @Value("${app.frontend-url:http://localhost:5173}")
+    private String frontendUrl;
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
@@ -46,7 +48,7 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
         }
         String token = jwtUtil.generateToken(user.getEmail());
         response.sendRedirect(
-                "http://localhost:5173/oauth-success?token=" + token
-        );
+        frontendUrl + "/oauth-success?token=" + token
+);
     }
 }
