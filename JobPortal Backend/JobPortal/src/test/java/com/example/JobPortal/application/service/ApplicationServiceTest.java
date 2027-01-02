@@ -331,7 +331,7 @@ class ApplicationServiceTest {
         assertEquals("applicant@gmail.com", response.getApplicantEmail());
         assertEquals(10L, response.getJobId());
         assertEquals("Java Developer", response.getJobTitle());
-        assertEquals("uploads/resumes/resume.pdf", response.getResumePath());
+        assertEquals("api/applications/100/resume", response.getResumePath());
         assertEquals("I am interested in this position", response.getCoverLetter());
         assertEquals(ApplicationStatus.PENDING, response.getStatus());
 

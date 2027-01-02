@@ -39,6 +39,20 @@ public class ApplicationController {
                 HttpStatus.CREATED
         );
     }
+    @GetMapping("/{applicationId}/resume")
+    public ResponseEntity<byte[]> downloadResume(
+            @PathVariable Long applicationId) {
+
+        byte[] resume = applicationService.downloadResume(applicationId);
+
+        return ResponseEntity.ok()
+                .contentType(org.springframework.http.MediaType.APPLICATION_PDF)
+                .header(
+                        org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
+                        "inline; filename=\"resume.pdf\""
+                )
+                .body(resume);
+    }
 
     @GetMapping("/my")
     public ResponseEntity<List<ApplicationResponse>> getMyApplications() {

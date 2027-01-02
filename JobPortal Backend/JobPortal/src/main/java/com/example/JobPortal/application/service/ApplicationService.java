@@ -154,6 +154,35 @@ public class ApplicationService {
 
         return "Application withdrawn successfully";
     }
+    public byte[] downloadResume(Long applicationId) {
+
+        Application application = applicationRepository.findById(applicationId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Application not found"));
+
+        String email = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+
+        User currentUser = userRepository.findByEmail(email);
+
+        boolean isApplicant =
+                application.getApplicant().getId()
+                        .equals(currentUser.getId());
+
+        boolean isRecruiter =
+                application.getJob().getPostedBy() != null &&
+                        application.getJob().getPostedBy().getId()
+                                .equals(currentUser.getId());
+
+        if (!isApplicant && !isRecruiter) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "You are not authorized to access this resume"
+            );
+        }
+
+        return fileUploadUtil.getFile(application.getResumePath());
+    }
 
     public String updateStatus(Long applicationId,
                                ApplicationStatus status) {
@@ -222,7 +251,9 @@ public class ApplicationService {
         response.setJobId(app.getJob().getId());
         response.setJobTitle(app.getJob().getTitle());
 
-        response.setResumePath(app.getResumePath());
+        response.setResumePath(
+                "api/applications/" + app.getId() + "/resume"
+        );
         response.setCoverLetter(app.getCoverLetter());
 
         response.setStatus(app.getStatus());
